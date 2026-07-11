@@ -2,8 +2,8 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Film Listem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İzlediğim Filmler</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -13,24 +13,21 @@
             --star-color: #facc15;
         }
 
-        * { box-sizing: border-box; }
-
         body {
             font-family: 'Segoe UI', system-ui, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             margin: 0;
-            padding: 20px 10px;
+            padding: 20px;
             display: flex;
             justify-content: center;
-            min-height: 100vh;
         }
 
         .wrapper { width: 100%; max-width: 650px; }
 
-        h1 { text-align: center; color: var(--accent-color); font-size: 1.8rem; margin-bottom: 30px; }
+        h1 { text-align: center; color: var(--accent-color); margin-bottom: 30px; }
 
-        .list-container { display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px; }
+        .list-container { display: flex; flex-direction: column; gap: 16px; }
 
         .movie-item {
             background: var(--card-bg);
@@ -45,7 +42,6 @@
             height: 150px;
             object-fit: cover;
             background: #334155;
-            flex-shrink: 0;
             border-right: 3px solid #0f172a;
         }
 
@@ -57,10 +53,8 @@
             justify-content: space-between;
         }
 
-        .movie-name { font-size: 1.2rem; font-weight: 600; margin: 0 0 10px 0; }
+        .movie-name { font-size: 1.2rem; font-weight: 600; margin: 0; }
         
-        .actions-wrapper { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
-
         .movie-score {
             font-size: 1.2rem;
             font-weight: 800;
@@ -68,6 +62,7 @@
             background: rgba(0,0,0,0.2);
             padding: 6px 10px;
             border-radius: 10px;
+            align-self: flex-start;
         }
 
         @media (max-width: 480px) {
@@ -82,40 +77,30 @@
     <div class="wrapper">
         <h1>🍿 İzlediğim Filmler</h1>
         <div id="movieList" class="list-container">
-            <!-- Filmler otomatik sıralı olarak buraya gelecek -->
+            <!-- Filmler data.js dosyasından çekilip buraya gelecek -->
         </div>
     </div>
 
+    <!-- VERİYİ BURADAN ÇEKİYORUZ -->
+    <script src="data.js"></script>
+
     <script>
-        // Tarayıcı hafızasındaki (LocalStorage) tüm eski anahtarlardan verileri çekip tek bir çatı altında topluyoruz
-        let movies = [];
-        const localData = localStorage.getItem('myPersonalMovieList') || 
-                          localStorage.getItem('myAdvancedMovieList') || 
-                          localStorage.getItem('myMovieList');
+        // Veri dosyasından gelen filmleri puana göre büyükten küçüğe sırala
+        benimFilmlerim.sort((a, b) => b.rating - a.rating);
 
-        if (localData) {
-            movies = JSON.parse(localData);
-        }
-
-        // Filmleri puana göre büyükten küçüğe sırala
-        movies.sort((a, b) => b.rating - a.rating);
-
-        // Ekrana bas
         const list = document.getElementById('movieList');
         
-        if (movies.length === 0) {
-            list.innerHTML = "<p style='text-align:center; color:#64748b;'>Henüz eklenmiş film bulunamadı.</p>";
+        if (benimFilmlerim.length === 0) {
+            list.innerHTML = "<p style='text-align:center;'>Henüz film eklenmemiş.</p>";
         } else {
-            movies.forEach(movie => {
+            benimFilmlerim.forEach(movie => {
                 const item = document.createElement('div');
                 item.className = 'movie-item';
                 item.innerHTML = `
                     <img src="${movie.poster}" alt="${movie.title}" class="poster-img">
                     <div class="movie-details">
                         <h3 class="movie-name">${movie.title}</h3>
-                        <div class="actions-wrapper">
-                            <div class="movie-score">⭐ ${movie.rating.toFixed(1)}/10</div>
-                        </div>
+                        <div class="movie-score">⭐ ${movie.rating.toFixed(1)}/10</div>
                     </div>
                 `;
                 list.appendChild(item);
