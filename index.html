@@ -43,6 +43,7 @@
             object-fit: cover;
             background: #334155;
             border-right: 3px solid #0f172a;
+            transition: opacity 0.3s;
         }
 
         .movie-details {
@@ -53,7 +54,7 @@
             justify-content: space-between;
         }
 
-        .movie-name { font-size: 1.2rem; font-weight: 600; margin: 0; }
+        .movie-name { font-size: 1.2rem; font-weight: 600; margin: 0; text-transform: capitalize; }
         
         .movie-score {
             font-size: 1.2rem;
@@ -77,15 +78,17 @@
     <div class="wrapper">
         <h1>🍿 İzlediğim Filmler</h1>
         <div id="movieList" class="list-container">
-            <!-- Filmler data.js dosyasından çekilip buraya gelecek -->
+            <!-- Filmler buraya gelecek -->
         </div>
     </div>
 
-    <!-- VERİYİ BURADAN ÇEKİYORUZ -->
+    <!-- VERİ DOSYAMIZI ÇEKİYORUZ -->
     <script src="data.js"></script>
 
     <script>
-        // Veri dosyasından gelen filmleri puana göre büyükten küçüğe sırala
+        const TMDB_API_KEY = "15d2ea6d0dc1d476efbca3eba2b9bbfb"; 
+
+        // Filmleri puana göre büyükten küçüğe sırala
         benimFilmlerim.sort((a, b) => b.rating - a.rating);
 
         const list = document.getElementById('movieList');
@@ -96,6 +99,8 @@
             benimFilmlerim.forEach(movie => {
                 const item = document.createElement('div');
                 item.className = 'movie-item';
+                
+                // Önce filmi boş afişle ekrana basıyoruz ki sıralama (puan sırası) bozulmasın
                 item.innerHTML = `
                     <img src="${movie.poster}" alt="${movie.title}" class="poster-img">
                     <div class="movie-details">
@@ -104,6 +109,20 @@
                     </div>
                 `;
                 list.appendChild(item);
+
+                // EKRANA BASTIKTAN SONRA SİHİR DEVREYE GİRİYOR:
+                // Eğer afiş sahte/boş ise, arka planda ismine göre arayıp gerçek afişi bulup değiştiriyor
+                if (movie.poster.includes('via.placeholder.com')) {
+                    fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(movie.title)}&language=tr-TR`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.results && data.results.length > 0 && data.results[0].poster_path) {
+                            const imgEl = item.querySelector('.poster-img');
+                            imgEl.src = `https://image.tmdb.org/t/p/w500${data.results[0].poster_path}`;
+                        }
+                    })
+                    .catch(err => console.log("Afiş bulunamadı:", err));
+                }
             });
         }
     </script>
